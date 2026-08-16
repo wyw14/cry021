@@ -54,7 +54,7 @@ func (s *Store) ListEquipmentItems(ctx context.Context, householdID string) ([]d
 	defer s.mu.RUnlock()
 	items := make([]domain.EquipmentItem, 0, len(s.equipmentItems))
 	for _, equipmentItem := range s.equipmentItems {
-		if equipmentItem.HouseholdID == householdID && equipmentItem.DeletedAt == nil {
+		if equipmentItem.HouseholdID == householdID {
 			items = append(items, cloneEquipmentItem(equipmentItem))
 		}
 	}

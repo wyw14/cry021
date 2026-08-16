@@ -54,7 +54,7 @@ func (s *AdminService) PlatformStats(ctx context.Context, actorID string, now ti
 			continue
 		}
 		for _, equipmentItem := range equipmentItems {
-			if equipmentItem.Visibility == domain.VisibilityPrivate || equipmentItem.DeletedAt != nil {
+			if equipmentItem.DeletedAt != nil {
 				stats.PrivateHidden++
 				continue
 			}
