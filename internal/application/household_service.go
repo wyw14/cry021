@@ -89,21 +89,7 @@ func (s *HouseholdService) TransferOwnership(ctx context.Context, actorID, house
 	if err := domain.ValidateTransfer(owner, target); err != nil {
 		return err
 	}
-	household, err := s.repo.HouseholdByID(ctx, householdID)
-	if err != nil {
-		return err
-	}
-	household.OwnerID = targetID
-	household.UpdatedAt = s.clock.Now()
-	if err := s.repo.UpdateHousehold(ctx, household); err != nil {
-		return err
-	}
-	owner.Role = domain.RoleAdmin
-	if err := s.repo.UpsertMembership(ctx, owner); err != nil {
-		return err
-	}
-	target.Role = domain.RoleOwner
-	if err := s.repo.UpsertMembership(ctx, target); err != nil {
+	if err := s.repo.TransferOwnership(ctx, householdID, actorID, targetID); err != nil {
 		return err
 	}
 	now := s.clock.Now()
