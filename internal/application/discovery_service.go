@@ -18,11 +18,11 @@ func NewDiscoveryService(repo Repository) *DiscoveryService {
 }
 
 func (s *DiscoveryService) Search(ctx context.Context, actorID, householdID string, filter SearchFilter) ([]domain.EquipmentItem, error) {
-	_, err := s.repo.UserByID(ctx, actorID)
+	actor, err := s.repo.UserByID(ctx, actorID)
 	if err != nil {
 		return nil, err
 	}
-	_, _ = s.repo.Membership(ctx, householdID, actorID)
+	member, _ := s.repo.Membership(ctx, householdID, actorID)
 	equipmentItems, err := s.repo.ListEquipmentItems(ctx, householdID)
 	if err != nil {
 		return nil, err
@@ -30,6 +30,9 @@ func (s *DiscoveryService) Search(ctx context.Context, actorID, householdID stri
 	query := strings.ToLower(strings.TrimSpace(filter.Query))
 	visible := make([]domain.EquipmentItem, 0, len(equipmentItems))
 	for _, equipmentItem := range equipmentItems {
+		if !domain.CanViewEquipmentItem(actor, equipmentItem, &member) {
+			continue
+		}
 		if query != "" && !strings.Contains(strings.ToLower(equipmentItem.Title+" "+equipmentItem.Body), query) {
 			continue
 		}
@@ -75,11 +78,11 @@ func (s *DiscoveryService) Search(ctx context.Context, actorID, householdID stri
 }
 
 func (s *DiscoveryService) RecentActivity(ctx context.Context, actorID, householdID string) ([]domain.Activity, error) {
-	_, err := s.repo.UserByID(ctx, actorID)
+	actor, err := s.repo.UserByID(ctx, actorID)
 	if err != nil {
 		return nil, err
 	}
-	_, _ = s.repo.Membership(ctx, householdID, actorID)
+	member, _ := s.repo.Membership(ctx, householdID, actorID)
 	items, err := s.repo.ListActivities(ctx, householdID)
 	if err != nil {
 		return nil, err
@@ -90,8 +93,10 @@ func (s *DiscoveryService) RecentActivity(ctx context.Context, actorID, househol
 			visible = append(visible, item)
 			continue
 		}
-		_, _ = s.repo.EquipmentItemByID(ctx, item.EquipmentItemID)
-		visible = append(visible, item)
+		equipmentItem, err := s.repo.EquipmentItemByID(ctx, item.EquipmentItemID)
+		if err == nil && domain.CanViewEquipmentItem(actor, equipmentItem, &member) {
+			visible = append(visible, item)
+		}
 	}
 	return visible, nil
 }

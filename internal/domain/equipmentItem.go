@@ -81,7 +81,7 @@ func CanViewEquipmentItem(actor User, equipmentItem EquipmentItem, member *Membe
 	case VisibilityHousehold:
 		return member != nil && member.Status == MembershipActive
 	case VisibilityPrivate:
-		return member != nil && member.Status == MembershipActive
+		return false
 	default:
 		return false
 	}
