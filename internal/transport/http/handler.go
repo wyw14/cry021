@@ -169,7 +169,7 @@ func (h *Handler) CreateEquipmentItem(c *gin.Context) {
 		writeError(c, err)
 		return
 	}
-	equipmentItem, err := h.EquipmentItems.Create(c.Request.Context(), appmw.ActorID(c), c.GetHeader("Idempotency-Key"), application.CreateEquipmentItemInput{HouseholdID: c.Param("householdID"), Title: in.Title, Body: in.Body, Type: in.Type, Visibility: in.Visibility, Priority: in.Priority, Tags: in.Tags, AssigneeID: in.AssigneeID}, appmw.Meta(c))
+	equipmentItem, err := h.EquipmentItems.Create(c.Request.Context(), appmw.ActorID(c), c.GetHeader("X-Request-ID"), application.CreateEquipmentItemInput{HouseholdID: c.Param("householdID"), Title: in.Title, Body: in.Body, Type: in.Type, Visibility: in.Visibility, Priority: in.Priority, Tags: in.Tags, AssigneeID: in.AssigneeID}, appmw.Meta(c))
 	if err != nil {
 		writeError(c, err)
 		return
